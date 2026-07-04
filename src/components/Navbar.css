@@ -4,10 +4,11 @@
   left: 0;
   right: 0;
   z-index: 1000;
-  background: rgba(8, 11, 17, 0.75);
+  background: rgba(255, 255, 255, 0.80);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
   transition: all var(--transition-normal);
 }
 
@@ -60,28 +61,29 @@
 }
 
 .nav-link:hover {
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.04);
+  color: var(--primary);
+  background: rgba(124, 58, 237, 0.06);
 }
 
 .nav-link.active {
-  color: var(--text-primary);
-  background: rgba(139, 92, 246, 0.1);
-  border: 1px solid rgba(139, 92, 246, 0.2);
+  color: var(--primary);
+  background: rgba(124, 58, 237, 0.08);
+  border: 1px solid rgba(124, 58, 237, 0.18);
 }
 
 .admin-link {
-  border: 1px solid rgba(6, 182, 212, 0.15);
+  border: 1px solid rgba(8, 145, 178, 0.2);
 }
 
 .admin-link:hover {
-  background: rgba(6, 182, 212, 0.08);
+  background: rgba(8, 145, 178, 0.07);
+  color: var(--secondary);
 }
 
 .admin-link.active {
-  background: rgba(6, 182, 212, 0.1);
-  border: 1px solid rgba(6, 182, 212, 0.3);
-  color: var(--text-primary);
+  background: rgba(8, 145, 178, 0.1);
+  border: 1px solid rgba(8, 145, 178, 0.3);
+  color: var(--secondary);
 }
 
 .navbar-actions {
@@ -99,21 +101,21 @@
   height: 44px;
   border-radius: var(--radius-md);
   color: var(--text-secondary);
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--card-border);
+  background: rgba(124, 58, 237, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.08);
   transition: all var(--transition-fast);
   text-decoration: none;
 }
 
 .nav-cart-btn:hover {
-  color: var(--text-primary);
-  border-color: var(--card-border-hover);
-  background: rgba(255, 255, 255, 0.06);
+  color: var(--primary);
+  border-color: rgba(124, 58, 237, 0.3);
+  background: rgba(124, 58, 237, 0.08);
   transform: translateY(-1px);
 }
 
 .nav-cart-btn.active {
-  background: rgba(139, 92, 246, 0.1);
+  background: rgba(124, 58, 237, 0.1);
   border-color: var(--primary);
   color: var(--primary);
 }
@@ -122,7 +124,7 @@
   position: absolute;
   top: -6px;
   right: -6px;
-  background: linear-gradient(135deg, var(--primary) 0%, #6d28d9 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, #4f46e5 100%);
   color: white;
   font-size: 0.75rem;
   font-weight: 700;
@@ -132,22 +134,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 8px rgba(139, 92, 246, 0.5);
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.4);
   animation: pulse 2s infinite;
 }
 
 @keyframes pulse {
-  0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.5); }
-  70% { box-shadow: 0 0 0 8px rgba(139, 92, 246, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.45); }
+  70%  { box-shadow: 0 0 0 8px rgba(124, 58, 237, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0); }
 }
 
 .user-profile-menu {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--card-border);
+  background: rgba(124, 58, 237, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.07);
   padding: 4px 4px 4px 12px;
   border-radius: var(--radius-md);
 }
@@ -164,7 +166,7 @@
 }
 
 .user-info:hover {
-  color: var(--text-primary);
+  color: var(--primary);
 }
 
 .username {
@@ -175,9 +177,9 @@
 }
 
 .logout-btn {
-  background: rgba(239, 68, 68, 0.1);
+  background: rgba(220, 38, 38, 0.08);
   border: none;
-  color: #fca5a5;
+  color: #dc2626;
   width: 32px;
   height: 32px;
   border-radius: 8px;
@@ -189,8 +191,8 @@
 }
 
 .logout-btn:hover {
-  background: rgba(239, 68, 68, 0.25);
-  color: #fff;
+  background: rgba(220, 38, 38, 0.18);
+  color: #b91c1c;
 }
 
 .login-nav-btn {
@@ -199,13 +201,37 @@
 }
 
 @media (max-width: 768px) {
-  .username {
-    display: none;
+  .username { display: none; }
+  .navbar-links span { display: none; }
+  .nav-link { padding: 8px; }
+  .navbar-links { gap: 14px; }
+  .navbar-actions { gap: 10px; }
+}
+
+@media (max-width: 500px) {
+  .navbar-logo {
+    font-size: 1.05rem;
+    letter-spacing: 0.8px;
+    gap: 4px;
   }
-  .navbar-links span {
-    display: none;
+  
+  .logo-icon {
+    font-size: 1.25rem;
   }
-  .nav-link {
-    padding: 8px;
+  
+  .nav-cart-btn {
+    width: 38px;
+    height: 38px;
+  }
+  
+  .user-profile-menu {
+    padding: 2px 2px 2px 8px;
+    gap: 8px;
+  }
+  
+  .login-nav-btn {
+    padding: 6px 12px;
+    font-size: 0.85rem;
   }
 }
+

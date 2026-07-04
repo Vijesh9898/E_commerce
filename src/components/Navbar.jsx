@@ -2,12 +2,14 @@ import React from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
-import { FiShoppingBag, FiUser, FiLogOut, FiSettings, FiGrid } from "react-icons/fi";
+import { useWishlist } from "../context/WishlistContext";
+import { FiShoppingBag, FiUser, FiLogOut, FiSettings, FiGrid, FiHeart } from "react-icons/fi";
 import "./Navbar.css";
 
 export default function Navbar() {
   const { currentUser, logout } = useAuth();
   const { cartCount } = useCart();
+  const { wishlistCount } = useWishlist();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -25,17 +27,19 @@ export default function Navbar() {
   return (
     <nav className="navbar-container">
       <div className="container navbar-inner">
+        {/* Logo */}
         <Link to="/" className="navbar-logo">
           <span className="logo-icon">▲</span>
           <span className="logo-text">NEBULA<span className="accent">STORE</span></span>
         </Link>
 
+        {/* Nav links */}
         <div className="navbar-links">
           <Link to="/" className={`nav-link ${isActive("/") ? "active" : ""}`}>
             <FiGrid size={18} />
             <span>Catalog</span>
           </Link>
-          
+
           {currentUser && currentUser.role === "admin" && (
             <Link to="/admin" className={`nav-link admin-link ${isActive("/admin") ? "active" : ""}`}>
               <FiSettings size={18} />
@@ -44,12 +48,21 @@ export default function Navbar() {
           )}
         </div>
 
+        {/* Actions */}
         <div className="navbar-actions">
-          <Link to="/cart" className={`nav-cart-btn ${isActive("/cart") ? "active" : ""}`}>
+          {/* Wishlist button */}
+          <Link to="/wishlist" className={`nav-cart-btn wishlist-nav-btn ${isActive("/wishlist") ? "active" : ""}`} title="Wishlist">
+            <FiHeart size={20} />
+            {wishlistCount > 0 && <span className="cart-badge wishlist-badge">{wishlistCount}</span>}
+          </Link>
+
+          {/* Cart button */}
+          <Link to="/cart" className={`nav-cart-btn ${isActive("/cart") ? "active" : ""}`} title="Cart">
             <FiShoppingBag size={20} />
             {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
           </Link>
 
+          {/* User section */}
           {currentUser ? (
             <div className="user-profile-menu">
               <Link to="/dashboard" className="user-info">

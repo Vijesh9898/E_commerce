@@ -35,8 +35,8 @@
   height: 80px;
   object-fit: cover;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--card-border);
-  background: rgba(0, 0, 0, 0.2);
+  border: 1.5px solid rgba(0, 0, 0, 0.05);
+  background: #f1f5f9;
 }
 
 .cart-item-details {
@@ -73,8 +73,8 @@
 .cart-item-qty-control {
   display: flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--card-border);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid rgba(0, 0, 0, 0.1);
   border-radius: var(--radius-md);
   height: 36px;
 }
@@ -94,7 +94,7 @@
 }
 
 .qty-adjust-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(124, 58, 237, 0.06);
 }
 
 .qty-adjust-btn:disabled {
@@ -114,9 +114,7 @@
   font-weight: 700;
   width: 100px;
   text-align: right;
-  background: linear-gradient(135deg, #fff 0%, #cbd5e1 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--primary);
 }
 
 .cart-item-remove-btn {
@@ -130,8 +128,8 @@
 }
 
 .cart-item-remove-btn:hover {
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
+  background: rgba(220, 38, 38, 0.08);
+  color: #dc2626;
 }
 
 .continue-shopping-link {
@@ -148,7 +146,7 @@
 }
 
 .continue-shopping-link:hover {
-  color: var(--text-primary);
+  color: var(--primary);
 }
 
 /* Cart Summary Section */
@@ -164,7 +162,7 @@
 .summary-card h2 {
   font-size: 1.25rem;
   font-weight: 600;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.06);
   padding-bottom: 16px;
   margin-bottom: 20px;
 }
@@ -180,8 +178,8 @@
 .shipping-notice {
   font-size: 0.8rem;
   color: var(--warning);
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px solid rgba(245, 158, 11, 0.15);
+  background: rgba(217, 119, 6, 0.08);
+  border: 1px solid rgba(217, 119, 6, 0.15);
   padding: 8px 12px;
   border-radius: 8px;
   margin-bottom: 16px;
@@ -191,7 +189,7 @@
 .summary-total {
   display: flex;
   justify-content: space-between;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1.5px solid rgba(0, 0, 0, 0.06);
   padding-top: 16px;
   margin-top: 8px;
   margin-bottom: 24px;

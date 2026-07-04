@@ -8,6 +8,7 @@ import {
   updateProfile
 } from "firebase/auth";
 import { doc, setDoc, getDoc } from "firebase/firestore";
+import LoadingSplash from "../components/LoadingSplash";
 
 const AuthContext = createContext();
 
@@ -83,12 +84,13 @@ export function AuthProvider({ children }) {
     signUp,
     login,
     logout,
-    loading
+    loading,
+    setCurrentUser
   };
 
   return (
     <AuthContext.Provider value={value}>
-      {!loading && children}
+      {loading ? <LoadingSplash /> : children}
     </AuthContext.Provider>
   );
 }

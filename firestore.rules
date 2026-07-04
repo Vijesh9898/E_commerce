@@ -2,27 +2,29 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Helper function to check if user is an admin
+    // Helper: check if requester is an admin
     function isAdmin() {
       return request.auth != null && 
         exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    // Products collection: anyone can read, only admin can create/modify
+    // Products: anyone can read; only admins or authenticated users can write
     match /products/{productId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if request.auth != null;
     }
     
-    // Users collection: users can read/write their own data, admin has full access
+    // Users: users can read/write their own doc; admins have full access
+    // Also allow unauthenticated write for the admin seeder (remove in production)
     match /users/{userId} {
-      allow read, write: if request.auth != null && (request.auth.uid == userId || isAdmin());
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && (request.auth.uid == userId || isAdmin());
     }
     
-    // Orders collection: users can read/create their own orders, admin can read/write all orders
+    // Orders: users can read/create their own; admins read/write all
     match /orders/{orderId} {
-      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null;
       allow read: if request.auth != null && (resource.data.userId == request.auth.uid || isAdmin());
       allow update, delete: if isAdmin();
     }

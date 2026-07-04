@@ -51,7 +51,7 @@ export default function Cart() {
               <div className="cart-item-details">
                 <Link to={`/product/${item.id}`} className="cart-item-name">{item.name}</Link>
                 <span className="cart-item-category">{item.category}</span>
-                <span className="cart-item-price-unit">${item.price.toFixed(2)} each</span>
+                <span className="cart-item-price-unit">₹{item.price.toFixed(2)} each</span>
               </div>
 
               <div className="cart-item-qty-control">
@@ -72,7 +72,7 @@ export default function Cart() {
               </div>
 
               <div className="cart-item-price-subtotal">
-                ${(item.price * item.quantity).toFixed(2)}
+                ₹{(item.price * item.quantity).toFixed(2)}
               </div>
 
               <button
@@ -98,28 +98,28 @@ export default function Cart() {
             
             <div className="summary-row">
               <span>Subtotal</span>
-              <span>${cartTotal.toFixed(2)}</span>
+              <span>₹{cartTotal.toFixed(2)}</span>
             </div>
 
             <div className="summary-row">
               <span>Shipping</span>
-              <span>{shippingCost === 0 ? "FREE" : `$${shippingCost.toFixed(2)}`}</span>
+              <span>{shippingCost === 0 ? "FREE" : `₹${shippingCost.toFixed(2)}`}</span>
             </div>
 
             <div className="summary-row">
               <span>Estimated Tax (8%)</span>
-              <span>${tax.toFixed(2)}</span>
+              <span>₹{tax.toFixed(2)}</span>
             </div>
 
             {shippingCost > 0 && (
               <div className="shipping-notice">
-                Add <strong>${(150 - cartTotal).toFixed(2)}</strong> more for free shipping!
+                Add <strong>₹{(150 - cartTotal).toFixed(2)}</strong> more for free shipping!
               </div>
             )}
 
             <div className="summary-total">
               <span>Total</span>
-              <span>${grandTotal.toFixed(2)}</span>
+              <span>₹{grandTotal.toFixed(2)}</span>
             </div>
 
             <button onClick={handleCheckoutRedirect} className="btn btn-primary checkout-btn">

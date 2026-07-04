@@ -10,7 +10,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
-  const [priceRange, setPriceRange] = useState(600); // Max price
+  const [priceRange, setPriceRange] = useState(1500); // Max price in ₹
   const [sortBy, setSortBy] = useState("featured");
 
   useEffect(() => {
@@ -53,7 +53,7 @@ export default function Home() {
       return 0; // Default Featured
     });
 
-  const categories = ["All", "Electronics", "Apparel", "Lifestyle"];
+  const categories = ["All", "Electronics", "Apparel", "Lifestyle", "Home & Kitchen", "Sports"];
 
   return (
     <div className="home-container animate-fade-in">
@@ -102,19 +102,19 @@ export default function Home() {
           </div>
 
           <div className="filter-group">
-            <h3>Max Price: <span className="price-val">${priceRange}</span></h3>
+            <h3>Max Price: <span className="price-val">₹{priceRange}</span></h3>
             <input
               type="range"
               min="10"
-              max="600"
-              step="10"
+              max="1500"
+              step="50"
               value={priceRange}
               onChange={(e) => setPriceRange(Number(e.target.value))}
               className="price-slider"
             />
             <div className="slider-labels">
-              <span>$10</span>
-              <span>$600</span>
+              <span>₹10</span>
+              <span>₹1500</span>
             </div>
           </div>
 
@@ -148,7 +148,7 @@ export default function Home() {
                 onClick={() => {
                   setSearch("");
                   setCategory("All");
-                  setPriceRange(600);
+                  setPriceRange(1500);
                   setSortBy("featured");
                 }}
                 className="btn btn-secondary"

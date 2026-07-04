@@ -1,0 +1,119 @@
+.splash-container {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-gradient-start);
+  background-image: radial-gradient(circle at 50% 50%, rgba(124, 58, 237, 0.05) 0%, transparent 60%),
+                    linear-gradient(to bottom, var(--bg-gradient-start), var(--bg-gradient-end));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+
+.splash-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: splash-intro 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes splash-intro {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.splash-logo-wrap {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.splash-logo-symbol {
+  font-size: 2.5rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  z-index: 2;
+  animation: logo-float 2.5s ease-in-out infinite;
+}
+
+@keyframes logo-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+/* Pulsing concentric rings */
+.splash-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid var(--primary);
+  opacity: 0;
+  z-index: 1;
+}
+
+.splash-ring.r1 {
+  inset: -10px;
+  animation: pulse-ring 2s infinite ease-out;
+}
+
+.splash-ring.r2 {
+  inset: -25px;
+  animation: pulse-ring 2s infinite ease-out 0.8s;
+}
+
+@keyframes pulse-ring {
+  0%   { transform: scale(0.85); opacity: 0.25; border-color: var(--primary); }
+  50%  { border-color: var(--secondary); }
+  100% { transform: scale(1.2);  opacity: 0; }
+}
+
+/* Brand name */
+.splash-brand {
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.brand-accent {
+  color: var(--primary);
+}
+
+.splash-tagline {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  letter-spacing: 1px;
+  margin-bottom: 28px;
+  text-transform: uppercase;
+}
+
+/* Progress bar loader */
+.splash-bar {
+  width: 140px;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.splash-bar-progress {
+  height: 100%;
+  width: 30%;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  border-radius: var(--radius-full);
+  animation: load-progress 1.5s infinite ease-in-out;
+}
+
+@keyframes load-progress {
+  0%   { transform: translateX(-100%); width: 30%; }
+  50%  { width: 60%; }
+  100% { transform: translateX(250%); width: 30%; }
+}

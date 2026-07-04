@@ -1,27 +1,55 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc, collection, getDocs, limit, query, where } from "firebase/firestore";
 import { db } from "../firebase/config";
 import { useCart } from "../context/CartContext";
-import { FiArrowLeft, FiShoppingBag, FiStar, FiInfo, FiLayers, FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { useWishlist } from "../context/WishlistContext";
+import { useToast } from "../context/ToastContext";
+import ProductCard from "../components/ProductCard";
+import { FiArrowLeft, FiShoppingBag, FiStar, FiInfo, FiLayers, FiChevronLeft, FiChevronRight, FiHeart } from "react-icons/fi";
 import "./ProductDetail.css";
 
 export default function ProductDetail() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
+  const [relatedProducts, setRelatedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [qty, setQty] = useState(1);
   const [activeImg, setActiveImg] = useState(0);
+  
   const { addToCart } = useCart();
+  const { toggleWishlist, isWishlisted } = useWishlist();
+  const toast = useToast();
 
   useEffect(() => {
-    async function fetchProduct() {
+    async function fetchProductAndRelated() {
       setLoading(true);
       try {
+        // Fetch current product
         const docRef = doc(db, "products", id);
         const docSnap = await getDoc(docRef);
+        
         if (docSnap.exists()) {
-          setProduct({ id: docSnap.id, ...docSnap.data() });
+          const currentProd = { id: docSnap.id, ...docSnap.data() };
+          setProduct(currentProd);
+          setActiveImg(0);
+          setQty(1);
+
+          // Fetch related products in the same category
+          const productsRef = collection(db, "products");
+          const q = query(
+            productsRef,
+            where("category", "==", currentProd.category),
+            limit(5)
+          );
+          const snap = await getDocs(q);
+          const related = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .filter((p) => p.id !== currentProd.id)
+            .slice(0, 4);
+          setRelatedProducts(related);
+        } else {
+          setProduct(null);
         }
       } catch (error) {
         console.error("Error fetching product:", error);
@@ -29,7 +57,7 @@ export default function ProductDetail() {
         setLoading(false);
       }
     }
-    fetchProduct();
+    fetchProductAndRelated();
   }, [id]);
 
   if (loading) {
@@ -55,6 +83,7 @@ export default function ProductDetail() {
   const images = product.images?.length ? product.images : [product.imageUrl];
   const isOutOfStock = product.stock <= 0;
   const maxQty = product.stock || 10;
+  const wish = isWishlisted(product.id);
 
   const prevImg = () => setActiveImg((i) => (i === 0 ? images.length - 1 : i - 1));
   const nextImg = () => setActiveImg((i) => (i === images.length - 1 ? 0 : i + 1));
@@ -62,7 +91,16 @@ export default function ProductDetail() {
   const handleAddToCart = () => {
     if (!isOutOfStock) {
       addToCart(product, qty);
-      alert(`${qty} × ${product.name} added to cart!`);
+      toast.success(`${qty} × ${product.name} added to cart!`);
+    }
+  };
+
+  const handleWishlistToggle = () => {
+    toggleWishlist(product);
+    if (wish) {
+      toast.info(`Removed ${product.name} from wishlist.`);
+    } else {
+      toast.success(`Saved ${product.name} to wishlist!`);
     }
   };
 
@@ -107,7 +145,18 @@ export default function ProductDetail() {
 
         {/* ── Right: Product Info ── */}
         <div className="product-detail-info-sec">
-          <span className="detail-category">{product.category}</span>
+          <div className="detail-category-row">
+            <span className="detail-category">{product.category}</span>
+            <button
+              onClick={handleWishlistToggle}
+              className={`detail-wishlist-btn ${wish ? "active" : ""}`}
+              title={wish ? "Remove from Wishlist" : "Save to Wishlist"}
+            >
+              <FiHeart size={18} />
+              <span>{wish ? "Saved to Wishlist" : "Save to Wishlist"}</span>
+            </button>
+          </div>
+
           <h1 className="detail-title">{product.name}</h1>
 
           <div className="detail-rating">
@@ -120,7 +169,7 @@ export default function ProductDetail() {
             <span className="rating-text">({product.rating || "5.0"} rating)</span>
           </div>
 
-          <div className="detail-price">${product.price.toFixed(2)}</div>
+          <div className="detail-price">₹{product.price.toFixed(2)}</div>
           <p className="detail-desc">{product.description}</p>
 
           <div className="detail-meta">
@@ -155,6 +204,18 @@ export default function ProductDetail() {
           </button>
         </div>
       </div>
+
+      {/* ── Related Products Section ── */}
+      {relatedProducts.length > 0 && (
+        <div className="related-products-section">
+          <h2 className="related-title">You May Also Like</h2>
+          <div className="related-grid">
+            {relatedProducts.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

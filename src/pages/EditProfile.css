@@ -1,0 +1,124 @@
+.edit-profile-container {
+  padding-top: 40px;
+  padding-bottom: 80px;
+}
+
+.edit-profile-card {
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 44px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.edit-profile-header {
+  text-align: center;
+}
+
+.edit-profile-header h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.edit-profile-header p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.edit-profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Avatar Edit Section */
+.avatar-edit-sec {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 12px;
+}
+
+.avatar-preview {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  color: white;
+  font-size: 2.6rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-glow);
+}
+
+.avatar-edit-overlay {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid white;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-fast);
+}
+
+.avatar-edit-overlay:hover {
+  background: var(--primary-hover);
+  transform: scale(1.08);
+}
+
+.input-with-icon.disabled {
+  opacity: 0.8;
+}
+
+.input-with-icon.disabled .form-input {
+  background: rgba(0, 0, 0, 0.04);
+  cursor: not-allowed;
+  border-color: rgba(0, 0, 0, 0.08);
+  color: var(--text-muted);
+}
+
+.input-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: -4px;
+  line-height: 1.4;
+}
+
+.edit-profile-actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.save-profile-btn {
+  flex: 1;
+  padding: 13px 20px;
+  font-size: 0.95rem;
+}
+
+.cancel-profile-btn {
+  flex: 1;
+  padding: 13px 20px;
+  font-size: 0.95rem;
+  justify-content: center;
+}
+
+@media (max-width: 580px) {
+  .edit-profile-card {
+    padding: 32px 20px;
+  }
+}

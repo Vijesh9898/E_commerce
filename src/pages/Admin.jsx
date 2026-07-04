@@ -1,61 +1,94 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useAuth } from "../context/AuthContext";
 import { db } from "../firebase/config";
-import { collection, addDoc, getDocs, doc, updateDoc } from "firebase/firestore";
+import {
+  collection, addDoc, getDocs, doc, updateDoc, deleteDoc
+} from "firebase/firestore";
+import {
+  forceReseedProducts, seedDummyOrders, seedDummyUsers, clearOrders, seedAdminUser
+} from "../firebase/config";
 import {
   FiAlertOctagon, FiPlus, FiShoppingBag, FiList,
-  FiTrash2, FiGrid
+  FiTrash2, FiGrid, FiPackage, FiRefreshCw, FiDatabase,
+  FiEdit2, FiCheck, FiX, FiAlertTriangle, FiUsers, FiShield
 } from "react-icons/fi";
 import ImageUpload from "../components/ImageUpload";
 import "./Admin.css";
 
+const CATEGORIES = ["Electronics", "Apparel", "Lifestyle", "Home & Kitchen", "Sports"];
+
 export default function Admin() {
   const { currentUser } = useAuth();
 
-  // Tab control
+  // ── Tab control ──────────────────────────────────────────────────────────────
   const [activeTab, setActiveTab] = useState("add-product");
 
-  // Product form states
+  // ── Add Product form states ──────────────────────────────────────────────────
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [category, setCategory] = useState("Electronics");
   const [stock, setStock] = useState("");
   const [description, setDescription] = useState("");
   const [rating, setRating] = useState("5.0");
-
-  // Image state — main cover + up to 4 extra gallery images
   const [coverImageUrl, setCoverImageUrl] = useState("");
-  const [galleryImages, setGalleryImages] = useState([]); // [{url}]
-
+  const [galleryImages, setGalleryImages] = useState([]);
   const [formSuccess, setFormSuccess] = useState("");
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // Orders control states
+  // ── Orders states ────────────────────────────────────────────────────────────
   const [orders, setOrders] = useState([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
 
-  // Load orders when switching to orders tab
-  useEffect(() => {
-    if (activeTab === "manage-orders" && currentUser?.role === "admin") {
-      fetchOrders();
-    }
-  }, [activeTab, currentUser]);
+  // ── Manage Products states ───────────────────────────────────────────────────
+  const [allProducts, setAllProducts] = useState([]);
+  const [loadingProducts, setLoadingProducts] = useState(false);
+  const [editingProduct, setEditingProduct] = useState(null); // product being edited
+  const [deleteConfirmId, setDeleteConfirmId] = useState(null);
 
-  const fetchOrders = async () => {
+  // ── Seed Panel states ────────────────────────────────────────────────────────
+  const [seedingProducts, setSeedingProducts] = useState(false);
+  const [seedingOrders, setSeedingOrders] = useState(false);
+  const [seedingUsers, setSeedingUsers] = useState(false);
+  const [seedingAdmin, setSeedingAdmin] = useState(false);
+  const [seedMsg, setSeedMsg] = useState("");
+  const [seedError, setSeedError] = useState("");
+
+  // ── Data fetchers ────────────────────────────────────────────────────────────
+  const fetchOrders = useCallback(async () => {
     setLoadingOrders(true);
     try {
       const querySnapshot = await getDocs(collection(db, "orders"));
-      const ordersList = querySnapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-      ordersList.sort((a, b) => b.createdAt.seconds - a.createdAt.seconds);
-      setOrders(ordersList);
+      const list = querySnapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      setOrders(list);
     } catch (error) {
       console.error("Error fetching orders:", error);
     } finally {
       setLoadingOrders(false);
     }
-  };
+  }, []);
 
+  const fetchAllProducts = useCallback(async () => {
+    setLoadingProducts(true);
+    try {
+      const querySnapshot = await getDocs(collection(db, "products"));
+      const list = querySnapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      list.sort((a, b) => a.name.localeCompare(b.name));
+      setAllProducts(list);
+    } catch (error) {
+      console.error("Error fetching products:", error);
+    } finally {
+      setLoadingProducts(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeTab === "manage-orders") fetchOrders();
+    if (activeTab === "manage-products") fetchAllProducts();
+  }, [activeTab, fetchOrders, fetchAllProducts]);
+
+  // ── Gallery helpers ──────────────────────────────────────────────────────────
   const addGallerySlot = () => {
     if (galleryImages.length >= 4) return;
     setGalleryImages((prev) => [...prev, { url: "" }]);
@@ -73,38 +106,31 @@ export default function Admin() {
     setGalleryImages((prev) => prev.filter((_, i) => i !== index));
   };
 
+  // ── Add Product ──────────────────────────────────────────────────────────────
   const handleAddProduct = async (e) => {
     e.preventDefault();
-    setFormSuccess("");
-    setFormError("");
-
+    setFormSuccess(""); setFormError("");
     if (!name || !price || !stock || !description) {
       return setFormError("Name, price, stock, and description are required.");
     }
     if (!coverImageUrl) {
       return setFormError("Please provide a cover image (upload a file or paste a URL).");
     }
-
     setSubmitting(true);
     try {
       const allImages = [coverImageUrl, ...galleryImages.map((g) => g.url).filter(Boolean)];
-
-      const newProduct = {
+      await addDoc(collection(db, "products"), {
         name,
         price: parseFloat(price),
         category,
-        imageUrl: coverImageUrl,   // primary image
-        images: allImages,          // full gallery array
+        imageUrl: coverImageUrl,
+        images: allImages,
         stock: parseInt(stock),
         description,
         rating: parseFloat(rating) || 5.0,
         createdAt: new Date()
-      };
-
-      await addDoc(collection(db, "products"), newProduct);
+      });
       setFormSuccess("✓ Product successfully added to the catalog!");
-
-      // Clear form
       setName(""); setPrice(""); setStock(""); setDescription(""); setRating("5.0");
       setCoverImageUrl(""); setGalleryImages([]);
     } catch (error) {
@@ -115,6 +141,51 @@ export default function Admin() {
     }
   };
 
+  // ── Edit Product ─────────────────────────────────────────────────────────────
+  const startEditing = (product) => {
+    setEditingProduct({ ...product, _originalId: product.id });
+  };
+
+  const cancelEditing = () => setEditingProduct(null);
+
+  const saveEdit = async () => {
+    if (!editingProduct) return;
+    try {
+      const { id, _originalId, ...data } = editingProduct;
+      await updateDoc(doc(db, "products", _originalId), {
+        name: data.name,
+        price: parseFloat(data.price),
+        category: data.category,
+        stock: parseInt(data.stock),
+        description: data.description,
+        rating: parseFloat(data.rating) || 5.0,
+      });
+      setAllProducts((prev) =>
+        prev.map((p) => (p.id === _originalId ? { ...p, ...data } : p))
+      );
+      setEditingProduct(null);
+    } catch (error) {
+      console.error("Error saving edit:", error);
+      alert("Failed to save changes.");
+    }
+  };
+
+  // ── Delete Product ───────────────────────────────────────────────────────────
+  const confirmDelete = (id) => setDeleteConfirmId(id);
+  const cancelDelete = () => setDeleteConfirmId(null);
+
+  const handleDeleteProduct = async (id) => {
+    try {
+      await deleteDoc(doc(db, "products", id));
+      setAllProducts((prev) => prev.filter((p) => p.id !== id));
+      setDeleteConfirmId(null);
+    } catch (error) {
+      console.error("Error deleting product:", error);
+      alert("Failed to delete product.");
+    }
+  };
+
+  // ── Order Status Update ──────────────────────────────────────────────────────
   const handleStatusChange = async (orderId, newStatus) => {
     try {
       await updateDoc(doc(db, "orders", orderId), { status: newStatus });
@@ -123,11 +194,58 @@ export default function Admin() {
       );
     } catch (error) {
       console.error("Failed to update status:", error);
-      alert("Error updating status. Please try again.");
     }
   };
 
-  // Route protection
+  // ── Database Setup Actions ──────────────────────────────────────────────────
+  const handleReseedProducts = async () => {
+    setSeedingProducts(true); setSeedMsg(""); setSeedError("");
+    const result = await forceReseedProducts();
+    setSeedingProducts(false);
+    if (result.success) {
+      setSeedMsg(`✓ ${result.count} products re-initialized successfully!`);
+      if (activeTab === "manage-products") fetchAllProducts();
+    } else {
+      setSeedError(`Failed: ${result.error}`);
+    }
+  };
+
+  const handleSeedOrders = async () => {
+    setSeedingOrders(true); setSeedMsg(""); setSeedError("");
+    const clearResult = await clearOrders();
+    const result = await seedDummyOrders();
+    setSeedingOrders(false);
+    if (result.success) {
+      setSeedMsg(`✓ ${result.count || 0} demo orders populated (${clearResult.deleted || 0} old orders cleared)!`);
+      if (activeTab === "manage-orders") fetchOrders();
+    } else {
+      setSeedError(`Failed: ${result.error}`);
+    }
+  };
+
+  const handleSeedUsers = async () => {
+    setSeedingUsers(true); setSeedMsg(""); setSeedError("");
+    const result = await seedDummyUsers();
+    setSeedingUsers(false);
+    if (result.success) {
+      setSeedMsg(`✓ ${result.added} demo users added to Firestore!`);
+    } else {
+      setSeedError(`Failed: ${result.error}`);
+    }
+  };
+
+  const handleSeedAdmin = async () => {
+    setSeedingAdmin(true); setSeedMsg(""); setSeedError("");
+    const result = await seedAdminUser();
+    setSeedingAdmin(false);
+    if (result.success) {
+      setSeedMsg(`✓ Admin account ready! Login: vijesh@gmail.com / Password: 123456`);
+    } else {
+      setSeedError(`Failed: ${result.error}`);
+    }
+  };
+
+  // ── Access Guard ─────────────────────────────────────────────────────────────
   if (!currentUser || currentUser.role !== "admin") {
     return (
       <div className="admin-unauthorized container">
@@ -148,25 +266,37 @@ export default function Admin() {
         <p>Manage products, catalogs, and customer order fulfillment.</p>
       </div>
 
-      {/* Tabs */}
+      {/* ── Tabs ── */}
       <div className="admin-tabs">
         <button
           onClick={() => setActiveTab("add-product")}
           className={`admin-tab-btn ${activeTab === "add-product" ? "active" : ""}`}
         >
-          <FiPlus size={16} />
-          <span>Add Product</span>
+          <FiPlus size={16} /><span>Add Product</span>
+        </button>
+        <button
+          onClick={() => setActiveTab("manage-products")}
+          className={`admin-tab-btn ${activeTab === "manage-products" ? "active" : ""}`}
+        >
+          <FiPackage size={16} /><span>Manage Products</span>
         </button>
         <button
           onClick={() => setActiveTab("manage-orders")}
           className={`admin-tab-btn ${activeTab === "manage-orders" ? "active" : ""}`}
         >
-          <FiList size={16} />
-          <span>Manage Orders ({orders.length})</span>
+          <FiList size={16} /><span>Orders ({orders.length})</span>
+        </button>
+        <button
+          onClick={() => { setActiveTab("seed-data"); setSeedMsg(""); setSeedError(""); }}
+          className={`admin-tab-btn seed-tab ${activeTab === "seed-data" ? "active" : ""}`}
+        >
+          <FiDatabase size={16} /><span>Initialize Database</span>
         </button>
       </div>
 
-      {/* ─── ADD PRODUCT TAB ─── */}
+      {/* ─────────────────────────────────────────────────────────────────────── */}
+      {/* ADD PRODUCT TAB */}
+      {/* ─────────────────────────────────────────────────────────────────────── */}
       {activeTab === "add-product" && (
         <div className="admin-product-form-box glass-panel animate-fade-in">
           <h2>Add New Product to Catalog</h2>
@@ -175,8 +305,6 @@ export default function Admin() {
           {formError && <div className="admin-alert error">{formError}</div>}
 
           <form onSubmit={handleAddProduct} className="admin-product-form">
-
-            {/* Basic Info */}
             <div className="form-section-label">Basic Information</div>
             <div className="form-grid">
               <div className="form-group">
@@ -188,9 +316,7 @@ export default function Admin() {
               <div className="form-group">
                 <label className="form-label">Category</label>
                 <select value={category} onChange={(e) => setCategory(e.target.value)} className="form-input">
-                  <option value="Electronics">Electronics</option>
-                  <option value="Apparel">Apparel</option>
-                  <option value="Lifestyle">Lifestyle</option>
+                  {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
             </div>
@@ -275,21 +401,150 @@ export default function Admin() {
         </div>
       )}
 
-      {/* ─── MANAGE ORDERS TAB ─── */}
+      {/* ─────────────────────────────────────────────────────────────────────── */}
+      {/* MANAGE PRODUCTS TAB */}
+      {/* ─────────────────────────────────────────────────────────────────────── */}
+      {activeTab === "manage-products" && (
+        <div className="admin-manage-products-box glass-panel animate-fade-in">
+          <div className="manage-products-header">
+            <h2>All Products ({allProducts.length})</h2>
+            <button className="btn btn-secondary refresh-btn" onClick={fetchAllProducts} disabled={loadingProducts}>
+              <FiRefreshCw size={14} className={loadingProducts ? "spin-icon" : ""} /> Refresh
+            </button>
+          </div>
+
+          {loadingProducts ? (
+            <div className="admin-orders-loading">
+              <div className="admin-spinner" />
+              <p>Loading products from Firestore...</p>
+            </div>
+          ) : allProducts.length === 0 ? (
+            <div className="admin-orders-empty">
+              <FiPackage size={48} className="empty-orders-icon" />
+              <h3>No Products Found</h3>
+              <p>Use the "Add Product" tab or "Seed Database" to populate the catalog.</p>
+            </div>
+          ) : (
+            <div className="products-manage-list">
+              {allProducts.map((product) => (
+                <div key={product.id} className="product-manage-row glass-panel">
+                  {/* Delete confirm overlay */}
+                  {deleteConfirmId === product.id && (
+                    <div className="delete-confirm-overlay">
+                      <FiAlertTriangle size={20} className="delete-warn-icon" />
+                      <span>Delete <strong>{product.name}</strong>? This cannot be undone.</span>
+                      <div className="delete-confirm-actions">
+                        <button className="btn btn-danger" onClick={() => handleDeleteProduct(product.id)}>
+                          <FiTrash2 size={14} /> Delete
+                        </button>
+                        <button className="btn btn-secondary" onClick={cancelDelete}>
+                          <FiX size={14} /> Cancel
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <img src={product.imageUrl} alt={product.name} className="product-manage-img" />
+
+                  <div className="product-manage-info">
+                    {editingProduct?._originalId === product.id ? (
+                      /* ── Inline Edit Form ── */
+                      <div className="product-inline-edit">
+                        <div className="edit-grid">
+                          <div className="form-group">
+                            <label className="form-label">Name</label>
+                            <input type="text" className="form-input"
+                              value={editingProduct.name}
+                              onChange={(e) => setEditingProduct((p) => ({ ...p, name: e.target.value }))} />
+                          </div>
+                          <div className="form-group">
+                            <label className="form-label">Category</label>
+                            <select className="form-input" value={editingProduct.category}
+                              onChange={(e) => setEditingProduct((p) => ({ ...p, category: e.target.value }))}>
+                              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                            </select>
+                          </div>
+                          <div className="form-group">
+                            <label className="form-label">Price ($)</label>
+                            <input type="number" step="0.01" className="form-input"
+                              value={editingProduct.price}
+                              onChange={(e) => setEditingProduct((p) => ({ ...p, price: e.target.value }))} />
+                          </div>
+                          <div className="form-group">
+                            <label className="form-label">Stock</label>
+                            <input type="number" className="form-input"
+                              value={editingProduct.stock}
+                              onChange={(e) => setEditingProduct((p) => ({ ...p, stock: e.target.value }))} />
+                          </div>
+                        </div>
+                        <div className="form-group">
+                          <label className="form-label">Description</label>
+                          <textarea rows="2" className="form-input text-area"
+                            value={editingProduct.description}
+                            onChange={(e) => setEditingProduct((p) => ({ ...p, description: e.target.value }))} />
+                        </div>
+                        <div className="edit-actions">
+                          <button className="btn btn-primary" onClick={saveEdit}>
+                            <FiCheck size={14} /> Save Changes
+                          </button>
+                          <button className="btn btn-secondary" onClick={cancelEditing}>
+                            <FiX size={14} /> Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      /* ── Read Mode ── */
+                      <>
+                        <div className="product-manage-meta">
+                          <span className="product-manage-name">{product.name}</span>
+                          <span className="product-manage-cat">{product.category}</span>
+                        </div>
+                        <div className="product-manage-stats">
+                          <span className="stat-chip price">₹{parseFloat(product.price).toFixed(2)}</span>
+                          <span className={`stat-chip stock ${product.stock <= 0 ? "out" : product.stock <= 5 ? "low" : "ok"}`}>
+                            {product.stock <= 0 ? "Out of Stock" : `Stock: ${product.stock}`}
+                          </span>
+                          <span className="stat-chip rating">★ {product.rating}</span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Action Buttons (only show when not editing this row) */}
+                  {editingProduct?._originalId !== product.id && (
+                    <div className="product-manage-actions">
+                      <button className="icon-action-btn edit" onClick={() => startEditing(product)} title="Edit product">
+                        <FiEdit2 size={16} />
+                      </button>
+                      <button className="icon-action-btn delete" onClick={() => confirmDelete(product.id)} title="Delete product">
+                        <FiTrash2 size={16} />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ─────────────────────────────────────────────────────────────────────── */}
+      {/* MANAGE ORDERS TAB */}
+      {/* ─────────────────────────────────────────────────────────────────────── */}
       {activeTab === "manage-orders" && (
         <div className="admin-orders-list-box glass-panel animate-fade-in">
           <h2>Customer Orders Dashboard</h2>
 
           {loadingOrders ? (
             <div className="admin-orders-loading">
-              <div className="admin-spinner"></div>
+              <div className="admin-spinner" />
               <p>Loading orders from Firestore...</p>
             </div>
           ) : orders.length === 0 ? (
             <div className="admin-orders-empty">
               <FiShoppingBag size={48} className="empty-orders-icon" />
               <h3>No Orders Placed Yet</h3>
-              <p>Customer checkouts will appear here once transactions occur.</p>
+              <p>Customer checkouts will appear here. You can also populate demo orders from the "Initialize Database" tab.</p>
             </div>
           ) : (
             <div className="admin-orders-table-wrapper">
@@ -322,7 +577,7 @@ export default function Admin() {
                           )}
                         </div>
                       </td>
-                      <td className="order-total-td">${order.totalAmount.toFixed(2)}</td>
+                      <td className="order-total-td">₹{order.totalAmount?.toFixed(2)}</td>
                       <td>
                         <span className={`status-badge-inline ${order.status}`}>{order.status}</span>
                       </td>
@@ -343,6 +598,119 @@ export default function Admin() {
               </table>
             </div>
           )}
+        </div>
+      )}
+
+      {/* ─────────────────────────────────────────────────────────────────────── */}
+      {/* SEED DATABASE TAB */}
+      {/* ─────────────────────────────────────────────────────────────────────── */}
+      {activeTab === "seed-data" && (
+        <div className="admin-seed-box glass-panel animate-fade-in">
+          <h2>Initialize Database</h2>
+          <p className="seed-intro">
+            Quickly populate Firestore with demo data. Useful for development and testing.
+          </p>
+
+          {seedMsg && <div className="admin-alert success">{seedMsg}</div>}
+          {seedError && <div className="admin-alert error">{seedError}</div>}
+
+          <div className="seed-cards-grid">
+            {/* Products Seed */}
+            <div className="seed-card glass-panel">
+              <div className="seed-card-icon-wrap products-icon">
+                <FiPackage size={28} />
+              </div>
+              <h3>Products Catalog</h3>
+              <p>Force-replaces all products with 15 curated items across 5 categories: Electronics, Apparel, Lifestyle, Home & Kitchen, and Sports.</p>
+              <div className="seed-card-meta">
+                <span>15 products</span>
+                <span>5 categories</span>
+              </div>
+              <button
+                className="btn btn-primary seed-action-btn"
+                onClick={handleReseedProducts}
+                disabled={seedingProducts}
+              >
+                {seedingProducts
+                  ? <><FiRefreshCw size={14} className="spin-icon" /> Re-initializing…</>
+                  : <><FiRefreshCw size={14} /> Re-initialize Products</>}
+              </button>
+            </div>
+
+            {/* Orders Seed */}
+            <div className="seed-card glass-panel">
+              <div className="seed-card-icon-wrap orders-icon">
+                <FiShoppingBag size={28} />
+              </div>
+              <h3>Demo Orders</h3>
+              <p>Clears existing orders and populates 6 realistic orders from 3 demo customers with various statuses (processing, shipped, completed).</p>
+              <div className="seed-card-meta">
+                <span>6 orders</span>
+                <span>3 customers</span>
+              </div>
+              <button
+                className="btn btn-primary seed-action-btn"
+                onClick={handleSeedOrders}
+                disabled={seedingOrders}
+              >
+                {seedingOrders
+                  ? <><FiRefreshCw size={14} className="spin-icon" /> Populating…</>
+                  : <><FiShoppingBag size={14} /> Populate Orders</>}
+              </button>
+            </div>
+
+            {/* Admin Account Seed */}
+            <div className="seed-card glass-panel">
+              <div className="seed-card-icon-wrap admin-icon">
+                <FiShield size={28} />
+              </div>
+              <h3>Admin Account</h3>
+              <p>Creates the admin Firebase Auth account for vijesh@gmail.com. Use these credentials to log in and access the Control Panel.</p>
+              <div className="seed-card-meta credentials-meta">
+                <span>📧 vijesh@gmail.com</span>
+                <span>🔑 123456</span>
+              </div>
+              <button
+                className="btn btn-primary seed-action-btn"
+                onClick={handleSeedAdmin}
+                disabled={seedingAdmin}
+              >
+                {seedingAdmin
+                  ? <><FiRefreshCw size={14} className="spin-icon" /> Creating…</>
+                  : <><FiShield size={14} /> Setup Admin Account</>}
+              </button>
+            </div>
+
+            {/* Users Seed */}
+            <div className="seed-card glass-panel">
+              <div className="seed-card-icon-wrap users-icon">
+                <FiUsers size={28} />
+              </div>
+              <h3>Demo Users</h3>
+              <p>Adds 4 demo user documents to Firestore: 1 admin user and 3 customer accounts (skips any that already exist).</p>
+              <div className="seed-card-meta">
+                <span>1 admin</span>
+                <span>3 customers</span>
+              </div>
+              <button
+                className="btn btn-primary seed-action-btn"
+                onClick={handleSeedUsers}
+                disabled={seedingUsers}
+              >
+                {seedingUsers
+                  ? <><FiRefreshCw size={14} className="spin-icon" /> Adding…</>
+                  : <><FiUsers size={14} /> Add Demo Users</>}
+              </button>
+            </div>
+          </div>
+
+          <div className="seed-warning glass-panel">
+            <FiAlertTriangle size={16} className="seed-warn-icon" />
+            <p>
+              <strong>Re-initializing products</strong> will delete all current products and replace them.
+              Populating orders will clear existing orders. These actions cannot be undone.
+            </p>
+          </div>
         </div>
       )}
     </div>

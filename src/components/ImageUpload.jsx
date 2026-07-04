@@ -1,18 +1,19 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useCallback } from "react";
 import { storage } from "../firebase/config";
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
-import { FiUploadCloud, FiLink, FiX, FiImage, FiCheck } from "react-icons/fi";
+import { FiUploadCloud, FiLink, FiX, FiCheck, FiAlertCircle, FiLoader } from "react-icons/fi";
 import "./ImageUpload.css";
 
 /**
- * ImageUpload - Supports two modes:
+ * ImageUpload — Supports two modes:
  *   1. File Upload  – drag-and-drop or click-to-browse, uploads to Firebase Storage
- *   2. URL Input    – paste any image URL directly
+ *   2. URL Input    – paste any image URL; validates format and tests the URL loads
  *
  * Props:
  *   onImageReady(url)  – called with the final image URL after upload or URL entry
  *   label              – field label text (default "Product Image")
  *   storageFolder      – Firebase Storage sub-folder (default "products")
+ *   currentImageUrl    – optional pre-filled URL
  */
 export default function ImageUpload({
   onImageReady,
@@ -28,8 +29,10 @@ export default function ImageUpload({
   const [urlInput, setUrlInput] = useState(currentImageUrl || "");
   const [error, setError] = useState("");
   const [preview, setPreview] = useState(currentImageUrl || "");
+  const [urlTesting, setUrlTesting] = useState(false); // testing if URL is loadable
   const fileInputRef = useRef(null);
 
+  // ── File Upload ──────────────────────────────────────────────────────────────
   const handleFile = (file) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
@@ -42,7 +45,7 @@ export default function ImageUpload({
     }
     setError("");
 
-    // Local preview
+    // Local preview while uploading
     const reader = new FileReader();
     reader.onload = (e) => setPreview(e.target.result);
     reader.readAsDataURL(file);
@@ -85,37 +88,83 @@ export default function ImageUpload({
     handleFile(file);
   };
 
-  const handleDragOver = (e) => {
-    e.preventDefault();
-    setDragging(true);
-  };
-
+  const handleDragOver = (e) => { e.preventDefault(); setDragging(true); };
   const handleDragLeave = () => setDragging(false);
+  const handleBrowse = (e) => handleFile(e.target.files[0]);
 
-  const handleBrowse = (e) => {
-    handleFile(e.target.files[0]);
+  // ── URL Input ────────────────────────────────────────────────────────────────
+
+  /** Basic URL format check */
+  const isValidUrl = (url) => {
+    try {
+      const parsed = new URL(url.trim());
+      return parsed.protocol === "http:" || parsed.protocol === "https:";
+    } catch {
+      return false;
+    }
   };
 
-  const handleUrlConfirm = () => {
-    if (!urlInput.trim()) {
-      setError("Please enter a valid image URL.");
+  /** Tests whether the URL actually loads as an image before confirming */
+  const testImageUrl = useCallback((url) => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(true);
+      img.onerror = () => resolve(false);
+      // Add cache-busting only when needed; set timeout of 8s
+      const timer = setTimeout(() => resolve(false), 8000);
+      img.onload = () => { clearTimeout(timer); resolve(true); };
+      img.onerror = () => { clearTimeout(timer); resolve(false); };
+      img.src = url;
+    });
+  }, []);
+
+  const handleUrlConfirm = async () => {
+    const trimmed = urlInput.trim();
+    if (!trimmed) {
+      setError("Please enter an image URL.");
       return;
     }
+    if (!isValidUrl(trimmed)) {
+      setError("URL must start with http:// or https://");
+      return;
+    }
+
     setError("");
-    setPreview(urlInput.trim());
-    setUploadedUrl(urlInput.trim());
-    onImageReady(urlInput.trim());
+    setUrlTesting(true);
+
+    const loads = await testImageUrl(trimmed);
+
+    setUrlTesting(false);
+
+    if (!loads) {
+      setError("Cannot load image from this URL. Make sure it is publicly accessible and points directly to an image file.");
+      return;
+    }
+
+    setPreview(trimmed);
+    setUploadedUrl(trimmed);
+    onImageReady(trimmed);
   };
 
+  const handleUrlKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleUrlConfirm();
+    }
+  };
+
+  // ── Clear ────────────────────────────────────────────────────────────────────
   const handleClear = () => {
     setPreview("");
     setUploadedUrl("");
     setUrlInput("");
     setUploadProgress(0);
+    setError("");
     onImageReady("");
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
+  // ── Render ───────────────────────────────────────────────────────────────────
   return (
     <div className="image-upload-wrapper">
       <label className="form-label">{label}</label>
@@ -140,7 +189,7 @@ export default function ImageUpload({
         </button>
       </div>
 
-      {/* File Upload Mode */}
+      {/* ── File Upload Mode ── */}
       {mode === "upload" && (
         <div
           className={`drop-zone ${dragging ? "dragging" : ""} ${uploading ? "uploading" : ""}`}
@@ -176,35 +225,65 @@ export default function ImageUpload({
         </div>
       )}
 
-      {/* URL Input Mode */}
+      {/* ── URL Input Mode ── */}
       {mode === "url" && (
-        <div className="url-input-row">
-          <input
-            type="url"
-            placeholder="https://example.com/image.jpg"
-            value={urlInput}
-            onChange={(e) => setUrlInput(e.target.value)}
-            className="form-input url-field"
-            onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), handleUrlConfirm())}
-          />
-          <button
-            type="button"
-            onClick={handleUrlConfirm}
-            className="btn btn-primary url-confirm-btn"
-          >
-            <FiCheck size={16} />
-            Apply
-          </button>
+        <div className="url-input-section">
+          <div className="url-input-row">
+            <div className="url-field-wrapper">
+              <FiLink size={15} className="url-field-icon" />
+              <input
+                type="url"
+                placeholder="https://example.com/product-image.jpg"
+                value={urlInput}
+                onChange={(e) => { setUrlInput(e.target.value); setError(""); }}
+                className="form-input url-field"
+                onKeyDown={handleUrlKeyDown}
+                disabled={urlTesting}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={handleUrlConfirm}
+              className={`btn btn-primary url-confirm-btn ${urlTesting ? "btn-loading" : ""}`}
+              disabled={urlTesting || !urlInput.trim()}
+            >
+              {urlTesting ? (
+                <><FiLoader size={15} className="spin-icon" /> Testing…</>
+              ) : (
+                <><FiCheck size={15} /> Apply</>
+              )}
+            </button>
+          </div>
+          {urlTesting && (
+            <p className="url-test-hint">
+              Verifying that the image URL is publicly accessible…
+            </p>
+          )}
         </div>
       )}
 
       {/* Error Message */}
-      {error && <p className="upload-error">{error}</p>}
+      {error && (
+        <div className="upload-error-box">
+          <FiAlertCircle size={14} />
+          <span>{error}</span>
+        </div>
+      )}
 
       {/* Image Preview */}
       {preview && (
         <div className="image-preview-card">
-          <img src={preview} alt="Preview" className="preview-img" onError={() => setError("Could not load image from URL. Check if it's publicly accessible.")} />
+          <img
+            src={preview}
+            alt="Preview"
+            className="preview-img"
+            onError={() => {
+              setError("Could not load image from URL. Check it is publicly accessible.");
+              setPreview("");
+              setUploadedUrl("");
+              onImageReady("");
+            }}
+          />
           <div className="preview-overlay">
             <button type="button" onClick={handleClear} className="clear-preview-btn" title="Remove image">
               <FiX size={16} />

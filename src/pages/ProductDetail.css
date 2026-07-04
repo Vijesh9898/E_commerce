@@ -15,7 +15,7 @@
 }
 
 .back-link:hover {
-  color: var(--text-primary);
+  color: var(--primary);
 }
 
 .product-detail-layout {
@@ -39,8 +39,8 @@
   padding-top: 100%;
   border-radius: var(--radius-md);
   overflow: hidden;
-  border: 1px solid var(--card-border);
-  background: rgba(0, 0, 0, 0.2);
+  border: 1.5px solid rgba(0, 0, 0, 0.06);
+  background: #f8fafc;
 }
 
 .detail-image {
@@ -59,12 +59,12 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: rgba(8,11,17,0.75);
+  background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255,255,255,0.1);
+  border: 1.5px solid rgba(0, 0, 0, 0.06);
   color: var(--text-primary);
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -72,15 +72,17 @@
   cursor: pointer;
   transition: all var(--transition-fast);
   z-index: 2;
+  box-shadow: var(--shadow-sm);
 }
 
 .img-nav-btn:hover {
   background: var(--primary);
   border-color: var(--primary);
+  color: #fff;
 }
 
-.img-nav-btn.prev { left: 10px; }
-.img-nav-btn.next { right: 10px; }
+.img-nav-btn.prev { left: 12px; }
+.img-nav-btn.next { right: 12px; }
 
 /* Dot indicators */
 .img-dots {
@@ -98,7 +100,7 @@
   height: 8px;
   border-radius: 50%;
   border: none;
-  background: rgba(255,255,255,0.35);
+  background: rgba(0, 0, 0, 0.15);
   cursor: pointer;
   transition: all var(--transition-fast);
   padding: 0;
@@ -127,13 +129,14 @@
   border: 2px solid transparent;
   padding: 0;
   cursor: pointer;
-  background: rgba(0,0,0,0.15);
+  background: #f1f5f9;
+  border: 1.5px solid rgba(0, 0, 0, 0.05);
   transition: all var(--transition-fast);
   flex-shrink: 0;
 }
 
 .thumb-btn:hover {
-  border-color: rgba(139,92,246,0.4);
+  border-color: rgba(124, 58, 237, 0.4);
 }
 
 .thumb-btn.active {
@@ -153,20 +156,60 @@
   flex-direction: column;
 }
 
+.detail-category-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .detail-category {
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--secondary);
+  color: var(--primary);
   text-transform: uppercase;
   letter-spacing: 2px;
-  margin-bottom: 12px;
+}
+
+.detail-wishlist-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.03);
+  border: 1.5px solid rgba(0, 0, 0, 0.06);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.detail-wishlist-btn:hover {
+  background: rgba(244, 63, 94, 0.05);
+  border-color: rgba(244, 63, 94, 0.15);
+  color: #f43f5e;
+}
+
+.detail-wishlist-btn.active {
+  background: rgba(244, 63, 94, 0.08);
+  border-color: rgba(244, 63, 94, 0.2);
+  color: #f43f5e;
+}
+
+.detail-wishlist-btn.active svg {
+  fill: #f43f5e;
 }
 
 .detail-title {
-  font-size: 2.4rem;
+  font-size: 2rem;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.25;
   margin-bottom: 16px;
+  color: var(--text-primary);
 }
 
 .detail-rating {
@@ -176,26 +219,40 @@
   margin-bottom: 20px;
 }
 
+.stars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.star-filled {
+  color: #fbbf24;
+  fill: #fbbf24;
+}
+
+.star-empty {
+  color: #e5e7eb;
+}
+
 .rating-text {
   font-size: 0.9rem;
   color: var(--text-secondary);
+  font-weight: 500;
 }
 
 .detail-price {
   font-size: 2.2rem;
   font-weight: 800;
   margin-bottom: 24px;
-  background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--primary);
 }
 
 .detail-desc {
-  font-size: 1.05rem;
+  font-size: 1rem;
   line-height: 1.7;
   color: var(--text-secondary);
   margin-bottom: 28px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.06);
   padding-bottom: 28px;
 }
 
@@ -212,22 +269,25 @@
 }
 
 .stock-status {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.9rem;
-  padding: 2px 8px;
-  border-radius: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
 }
 
 .stock-status.in {
   color: var(--success);
+  background: rgba(5, 150, 105, 0.08);
 }
 
 .stock-status.low {
   color: var(--warning);
+  background: rgba(217, 119, 6, 0.08);
 }
 
 .stock-status.out {
   color: var(--danger);
+  background: rgba(220, 38, 38, 0.08);
 }
 
 /* Quantity Selection */
@@ -240,15 +300,15 @@
 
 .qty-label {
   font-size: 0.95rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-secondary);
 }
 
 .quantity-controls {
   display: flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--card-border);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid rgba(0, 0, 0, 0.1);
   border-radius: var(--radius-md);
   overflow: hidden;
 }
@@ -265,7 +325,7 @@
 }
 
 .qty-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(124, 58, 237, 0.06);
 }
 
 .qty-btn:disabled {
@@ -276,7 +336,7 @@
 .qty-number {
   width: 40px;
   text-align: center;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1.05rem;
 }
 
@@ -292,11 +352,31 @@
 }
 
 .buy-btn.disabled {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(0, 0, 0, 0.05);
   color: var(--text-muted);
-  border: 1px solid var(--card-border);
+  border: 1.5px solid rgba(0, 0, 0, 0.06);
   cursor: not-allowed;
   box-shadow: none;
+}
+
+/* ── Related Products ── */
+.related-products-section {
+  margin-top: 64px;
+  padding-top: 48px;
+  border-top: 1.5px solid rgba(0, 0, 0, 0.06);
+}
+
+.related-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 28px;
+  color: var(--text-primary);
+}
+
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
 }
 
 /* Loading & Error */
@@ -307,12 +387,13 @@
   justify-content: center;
   padding: 120px 0;
   gap: 16px;
+  color: var(--text-secondary);
 }
 
 .spinner {
   width: 48px;
   height: 48px;
-  border: 4px solid rgba(139, 92, 246, 0.1);
+  border: 4px solid rgba(124, 58, 237, 0.1);
   border-left-color: var(--primary);
   border-radius: 50%;
   animation: spin 1s linear infinite;

@@ -98,30 +98,77 @@ export default function Checkout() {
   };
 
   if (orderId) {
+    const CONFETTI_COLORS = ["#7c3aed","#0891b2","#059669","#d97706","#ec4899","#4f46e5","#10b981","#f59e0b"];
     return (
       <div className="checkout-success-container container">
-        <div className="success-box glass-panel animate-fade-in">
-          <FiCheckCircle size={64} className="success-icon" />
-          <h1>Order Placed Successfully!</h1>
-          <p className="success-msg">Thank you for your purchase. Your order has been registered.</p>
-          
-          <div className="order-details-summary">
-            <div>Order Reference: <span className="ref-code">{orderId}</span></div>
-            <div>Total Charged: <span className="ref-total">${grandTotal.toFixed(2)}</span></div>
+        {/* Confetti layer */}
+        <div className="confetti-layer" aria-hidden="true">
+          {[...Array(28)].map((_, i) => (
+            <div
+              key={i}
+              className="confetti-piece"
+              style={{
+                "--x": `${Math.random() * 100}%`,
+                "--delay": `${(Math.random() * 0.8).toFixed(2)}s`,
+                "--dur": `${(0.9 + Math.random() * 0.7).toFixed(2)}s`,
+                "--color": CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+                "--rot": `${Math.floor(Math.random() * 360)}deg`,
+              }}
+            />
+          ))}
+        </div>
+
+        <div className="booking-success-card glass-panel">
+          {/* Animated checkmark ring */}
+          <div className="booking-ring-wrap">
+            <svg className="booking-ring-svg" viewBox="0 0 130 130">
+              <circle className="b-ring-track" cx="65" cy="65" r="56" />
+              <circle className="b-ring-fill"  cx="65" cy="65" r="56" />
+              <polyline className="b-check" points="40,68 56,84 90,48" />
+            </svg>
+            {[...Array(10)].map((_, i) => (
+              <div key={i} className="b-burst" style={{ "--i": i, "--c": CONFETTI_COLORS[i % CONFETTI_COLORS.length] }} />
+            ))}
           </div>
 
-          <div className="success-actions">
-            <Link to="/dashboard" className="btn btn-primary">
+          {/* Heading */}
+          <div className="booking-text-block">
+            <h1 className="booking-title">Booking Confirmed! 🎉</h1>
+            <p className="booking-subtitle">
+              Your order has been placed successfully. We'll process it right away.
+            </p>
+          </div>
+
+          {/* Order details */}
+          <div className="booking-details-box">
+            <div className="booking-detail-row">
+              <span className="bd-label">Order Reference</span>
+              <code className="bd-value ref">{orderId.slice(0, 14)}…</code>
+            </div>
+            <div className="booking-detail-row">
+              <span className="bd-label">Amount Paid</span>
+              <span className="bd-value price">₹{grandTotal.toFixed(2)}</span>
+            </div>
+            <div className="booking-detail-row">
+              <span className="bd-label">Status</span>
+              <span className="bd-value status-chip">Processing</span>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="booking-actions">
+            <Link to="/dashboard" className="btn btn-primary booking-btn">
               View Order History
             </Link>
-            <Link to="/" className="btn btn-secondary">
-              Back to Catalog
+            <Link to="/" className="btn btn-secondary booking-btn">
+              Continue Shopping
             </Link>
           </div>
         </div>
       </div>
     );
   }
+
 
   return (
     <div className="checkout-page-container container animate-fade-in">
@@ -272,7 +319,7 @@ export default function Checkout() {
           </div>
 
           <button type="submit" disabled={loading} className="btn btn-primary place-order-btn">
-            {loading ? "Processing Transaction..." : `Pay $${grandTotal.toFixed(2)} & Place Order`}
+            {loading ? "Processing Transaction..." : `Pay ₹${grandTotal.toFixed(2)} & Place Order`}
           </button>
         </form>
 
@@ -289,7 +336,7 @@ export default function Checkout() {
                     <span className="summary-item-name">{item.name}</span>
                     <span className="summary-item-qty">Qty: {item.quantity}</span>
                   </div>
-                  <span className="summary-item-price">${(item.price * item.quantity).toFixed(2)}</span>
+                  <span className="summary-item-price">₹{(item.price * item.quantity).toFixed(2)}</span>
                 </div>
               ))}
             </div>
@@ -297,19 +344,19 @@ export default function Checkout() {
             <div className="billing-details border-top">
               <div className="billing-row">
                 <span>Subtotal</span>
-                <span>${cartTotal.toFixed(2)}</span>
+                <span>₹{cartTotal.toFixed(2)}</span>
               </div>
               <div className="billing-row">
                 <span>Shipping</span>
-                <span>{shippingCost === 0 ? "FREE" : `$${shippingCost.toFixed(2)}`}</span>
+                <span>{shippingCost === 0 ? "FREE" : `₹${shippingCost.toFixed(2)}`}</span>
               </div>
               <div className="billing-row">
                 <span>Estimated Tax (8%)</span>
-                <span>${tax.toFixed(2)}</span>
+                <span>₹{tax.toFixed(2)}</span>
               </div>
               <div className="billing-total border-top">
                 <span>Grand Total</span>
-                <span>${grandTotal.toFixed(2)}</span>
+                <span>₹{grandTotal.toFixed(2)}</span>
               </div>
             </div>
           </div>
